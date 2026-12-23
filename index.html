@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<form class="add" method="post" action="{{ url_for('add_task') }}" novalidate>
+  <div class="field{% if errors.title %} has-error{% endif %}">
+    <label for="title">What needs doing?</label>
+    <input id="title" name="title" value="{{ form.title }}" autocomplete="off"
+           {% if errors.title %}aria-invalid="true" aria-describedby="title-error"{% endif %}>
+    {% if errors.title %}<p class="error" id="title-error">{{ errors.title }}</p>{% endif %}
+  </div>
+  <div class="field date{% if errors.due %} has-error{% endif %}">
+    <label for="due">Due date <span>(optional)</span></label>
+    <input id="due" name="due" type="date" value="{{ form.due }}"
+           {% if errors.due %}aria-invalid="true" aria-describedby="due-error"{% endif %}>
+    {% if errors.due %}<p class="error" id="due-error">{{ errors.due }}</p>{% endif %}
+  </div>
+  <button type="submit">Add task</button>
+</form>
+
+<section class="list">
+  <h2>{{ open_count }} open, {{ done_count }} done</h2>
+  {% if not tasks %}
+  <p class="empty">Nothing on the list yet. Add your first task above.</p>
+  {% endif %}
+  <ul>
+    {% for task in tasks %}
+    <li class="task{% if task.done %} done{% endif %}">
+      <span class="title">{{ task.title }}</span>
+      <span class="due">{% if task.due %}{{ task.due | nice_date }}{% else %}No due date{% endif %}</span>
+      <form method="post" action="{{ url_for('mark_done', task_id=task.id) }}">
+        <input type="hidden" name="done" value="{{ '0' if task.done else '1' }}">
+        <button type="submit">{{ 'Undo' if task.done else 'Done' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}">
+        <button type="submit" class="delete">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
